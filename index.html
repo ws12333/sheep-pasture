@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>绵绵牧场 · 小羊互动网页</title>
+<style>
+  :root{
+    --grass:#a9d98a;
+    --grass-deep:#86c36a;
+    --grass-light:#c7eab0;
+    --river:#8fd3ef;
+    --river-deep:#6fc3e8;
+    --path:#ecd9ab;
+    --cloud:#ffffff;
+    --ink:#43503d;
+    --panel:#fffdf8;
+    --line:#ece3cf;
+    --accent:#f0a889;
+    --accent-deep:#e28f70;
+    --wool:#f6f3ec;
+    --face:#403c37;
+    --shadow:rgba(72,110,60,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(180deg,#f2f8ec 0%,#dff1d4 100%);
+    color:var(--ink);
+    overflow:hidden;
+  }
+  .stage{position:relative;width:100%;height:100%;min-height:560px;overflow:hidden}
+
+  .cloud{position:absolute;top:9%;width:96px;height:34px;background:var(--cloud);border-radius:30px;opacity:.92;filter:drop-shadow(0 6px 10px rgba(120,150,110,.18))}
+  .cloud::before,.cloud::after{content:"";position:absolute;background:var(--cloud);border-radius:50%}
+  .cloud::before{width:42px;height:42px;left:14px;top:-18px}
+  .cloud::after{width:30px;height:30px;right:16px;top:-12px}
+  .cloud.c1{left:8%;animation:drift 26s ease-in-out infinite alternate}
+  .cloud.c2{right:10%;top:16%;transform:scale(.78);animation:drift 32s ease-in-out infinite alternate-reverse}
+  @keyframes drift{from{margin-left:0}to{margin-left:26px}}
+  .bird{position:absolute;width:18px;height:10px;top:14%;opacity:.7;animation:fly 18s linear infinite}
+  .bird::before,.bird::after{content:"";position:absolute;width:9px;height:5px;background:#5f7258;border-radius:50% 50% 0 0}
+  .bird::before{left:0;transform:rotate(-12deg)}
+  .bird::after{right:0;transform:rotate(12deg)}
+  .bird.b2{top:20%;animation-duration:24s;animation-delay:-8s;transform:scale(.8)}
+  @keyframes fly{from{left:-4%}to{left:104%}}
+
+  .pasture{
+    position:absolute;left:5%;right:5%;top:15%;bottom:19%;border-radius:30px;overflow:hidden;
+    background:
+      radial-gradient(circle at 20% 26%, rgba(255,255,255,.38) 0 10px, transparent 11px),
+      radial-gradient(circle at 74% 60%, rgba(255,255,255,.3) 0 8px, transparent 9px),
+      radial-gradient(circle at 46% 82%, rgba(255,255,255,.24) 0 9px, transparent 10px),
+      linear-gradient(160deg,var(--grass-light) 0%,var(--grass) 45%,var(--grass-deep) 100%);
+    box-shadow:0 22px 44px var(--shadow), inset 0 2px 0 rgba(255,255,255,.5);
+  }
+  .pasture::before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+    background-image:radial-gradient(rgba(255,255,255,.28) .6px, transparent .8px),radial-gradient(rgba(70,105,55,.18) .6px, transparent .8px);
+    background-size:7px 7px,11px 11px;background-position:0 0,4px 5px;opacity:.5;
+  }
+  .river{position:absolute;top:6%;bottom:8%;left:12%;width:19%;background:linear-gradient(100deg,var(--river-deep),var(--river));border-radius:46% 54% 52% 48% / 48% 44% 56% 52%;opacity:.9;box-shadow:inset 0 2px 6px rgba(255,255,255,.35)}
+  .path{position:absolute;top:18%;bottom:6%;right:9%;width:15%;background:var(--path);border-radius:52% 48% 50% 50% / 46% 52% 48% 54%;opacity:.82}
+
+  .tree{position:absolute;width:80px;height:84px;filter:drop-shadow(0 8px 10px rgba(72,110,60,.2));z-index:2}
+  .tree .crown{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#b7e59a 0%,#77bd5e 70%,#65a851 100%);position:relative}
+  .tree .crown::before{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#a3d987;left:14px;top:10px}
+  .tree .trunk{position:absolute;bottom:2px;left:32px;width:13px;height:24px;background:#a07f5a;border-radius:6px}
+  .tree.t1{top:7%;left:3%}.tree.t2{top:13%;right:5%}.tree.t3{bottom:9%;left:23%}.tree.t4{bottom:14%;right:20%}
+
+  .fence{position:absolute;left:6%;right:6%;bottom:5%;height:24px;display:flex;justify-content:space-between;gap:7px;opacity:.85;z-index:2}
+  .fence span{flex:1;background:#cdad7d;border-radius:5px;height:11px;align-self:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+  .sign{position:absolute;left:6%;bottom:12%;z-index:2;background:#c9a878;border-radius:8px;padding:8px 12px;color:#5c4a34;font-size:13px;font-weight:600;box-shadow:0 6px 12px rgba(72,110,60,.2)}
+  .flower{position:absolute;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.35);z-index:2}
+  .flower.f1{top:27%;left:41%;background:#f8d3dd}.flower.f2{top:67%;left:59%;background:#fff0a8}.flower.f3{top:47%;left:25%;background:#fff}.flower.f4{top:58%;left:74%;background:#d9c7f2}.flower.f5{top:22%;left:64%;background:#fbd3c0}
+
+  .topbar{position:absolute;top:16px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;z-index:20}
+  .title{font-size:21px;font-weight:700;letter-spacing:.5px}
+  .subtitle{font-size:12px;color:#6f7d66;margin-top:3px}
+  .top-actions{display:flex;gap:10px}
+  .btn{border:0;border-radius:18px;padding:11px 18px;background:var(--panel);color:var(--ink);font-size:14px;cursor:pointer;box-shadow:0 8px 18px var(--shadow);min-height:44px;transition:transform .12s ease}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff}
+  .btn:active{transform:scale(.96)}
+  .chip{border:0;border-radius:14px;padding:8px 14px;background:rgba(255,253,248,.85);font-size:13px;cursor:pointer;color:var(--ink);box-shadow:0 6px 14px var(--shadow)}
+  .chip.active{background:#7fb962;color:#fff}
+
+  .target{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border:2px dashed #9a7bd4;border-radius:50%;z-index:5;display:none;pointer-events:none;animation:ring 1.2s ease}
+  @keyframes ring{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.15);opacity:.6}}
+  .arc{position:absolute;width:120px;height:70px;margin:-35px 0 0 -60px;border-top:2px dashed #b79add;border-radius:50% 50% 0 0;z-index:4;display:none;pointer-events:none}
+
+  .sheep{position:absolute;width:104px;height:88px;cursor:pointer;z-index:10;transition:left 2.4s ease-in-out, top 2.4s ease-in-out}
+  .sheep .shadow{position:absolute;bottom:2px;left:14px;width:76px;height:16px;border-radius:50%;background:rgba(60,80,50,.22);filter:blur(2px)}
+  .sheep .wool{position:absolute;left:10px;top:16px;width:82px;height:54px;border-radius:48% 52% 50% 50%;background:var(--wool);box-shadow:inset 0 -7px 12px rgba(0,0,0,.08), inset 0 3px 5px rgba(255,255,255,.6)}
+  .sheep .grain{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background-image:radial-gradient(rgba(255,255,255,.55) .7px, transparent .9px),radial-gradient(rgba(120,110,100,.16) .7px, transparent .9px);background-size:6px 6px,9px 9px;background-position:0 0,3px 4px;mix-blend-mode:multiply;opacity:.55}
+  .sheep .puff{position:absolute;background:var(--wool);border-radius:50%}
+  .sheep .puff.p1{width:28px;height:28px;left:10px;top:-13px}.sheep .puff.p2{width:26px;height:26px;right:10px;top:-11px}
+  .sheep .face{position:absolute;right:3px;top:28px;width:28px;height:30px;border-radius:46%;background:var(--face)}
+  .sheep .face .eye{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;top:9px;left:7px}
+  .sheep .face .eye::after{content:"";position:absolute;width:3px;height:3px;border-radius:50%;background:#222;left:1.5px;top:1.5px}
+  .sheep .face .cheek{position:absolute;width:7px;height:5px;border-radius:50%;background:rgba(240,140,120,.5);bottom:7px;left:5px}
+  .sheep .ear{position:absolute;top:26px;width:10px;height:13px;background:var(--face);border-radius:50%}
+  .sheep .ear.e1{left:4px}.sheep .ear.e2{right:2px}
+  .sheep .leg{position:absolute;bottom:0;width:9px;height:17px;background:var(--face);border-radius:5px}
+  .sheep .leg.l1{left:26px}.sheep .leg.l2{right:26px}
+
+  .sheep .acc{position:absolute;left:34px;top:-6px;display:none;z-index:3}
+  .sheep.acc-hat .acc-hat{display:block}
+  .sheep.acc-flower .acc-flower{display:block}
+  .sheep.acc-bow .acc-bow{display:block}
+  .sheep.acc-glasses .acc-glasses{display:block}
+  .acc-hat{width:32px;height:20px;background:linear-gradient(135deg,#f4c0cf,#e89db2);border-radius:12px 12px 5px 5px}
+  .acc-hat::after{content:"";position:absolute;left:12px;top:-5px;width:8px;height:8px;border-radius:50%;background:#fff0a8}
+  .acc-flower{width:18px;height:18px;left:58px;top:0;background:radial-gradient(circle,#fff0a8 30%,#f8aec6 32% 100%);border-radius:50%}
+  .acc-bow{width:24px;height:14px;left:38px;top:2px;background:#e89db2;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%)}
+  .acc-glasses{width:24px;height:10px;left:30px;top:30px;display:none}
+  .sheep.acc-glasses .acc-glasses{display:block}
+  .acc-glasses::before,.acc-glasses::after{content:"";position:absolute;width:9px;height:9px;border:1.5px solid #2b2824;border-radius:50%}
+  .acc-glasses::before{left:0}.acc-glasses::after{right:0}
+
+  .bubble{position:absolute;left:50%;top:-22px;transform:translateX(-50%);background:#fff;border-radius:14px;padding:4px 10px;font-size:12px;white-space:nowrap;box-shadow:0 6px 14px var(--shadow);display:none;z-index:12}
+  .sheep.selected .bubble{display:block}
+
+  .sheep.jump{animation:hop .7s ease}
+  @keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-32px)}100%{transform:translateY(0)}}
+  .sheep.selected{filter:drop-shadow(0 10px 12px rgba(63,74,58,.32))}
+
+  .heart{position:absolute;font-size:18px;pointer-events:none;z-index:13;animation:rise 1.1s ease forwards}
+  @keyframes rise{0%{opacity:1;transform:translateY(0) scale(.8)}100%{opacity:0;transform:translateY(-34px) scale(1.15)}}
+
+  .toolbar{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:none;gap:4px;box-shadow:0 12px 26px var(--shadow);z-index:18;max-width:230px;flex-wrap:wrap}
+  .toolbar button{border:0;background:#f4efe3;border-radius:12px;padding:7px 9px;font-size:12px;cursor:pointer;color:var(--ink);min-width:34px}
+  .toolbar button:active{transform:scale(.95)}
+
+  .card{position:absolute;top:78px;right:18px;width:256px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px;z-index:30;box-shadow:0 16px 32px var(--shadow)}
+  .card h2{font-size:17px;margin-bottom:4px}
+  .card .meta{font-size:12px;color:#7a8572;margin-bottom:10px}
+  .portrait{width:100%;height:108px;border-radius:16px;background:linear-gradient(160deg,#eef6e6,#d8ecd0);display:flex;align-items:center;justify-content:center;margin-bottom:12px;overflow:hidden}
+  .portrait .mini{position:relative;width:78px;height:66px;transform:scale(.82)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .stats div{background:#f6f1e6;border-radius:12px;padding:8px 10px;font-size:12px}
+  .stats b{display:block;color:#43503d;margin-bottom:2px}
+  .card .trait{font-size:13px;line-height:1.7;margin-bottom:14px}
+  .section-title{font-size:12px;color:#7a8572;margin-bottom:8px}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+  .swatch.active{border-color:var(--ink)}
+  .acc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .acc-grid button{border:0;background:#f4efe3;border-radius:12px;padding:10px 6px;font-size:12px;cursor:pointer;color:var(--ink)}
+  .acc-grid button.active{background:#7fb962;color:#fff}
+  .card-actions{display:flex;gap:10px}
+  .card-actions .btn{flex:1;padding:10px 12px;font-size:13px;min-height:40px}
+  .card .close{position:absolute;top:12px;right:12px;background:none;border:0;font-size:18px;cursor:pointer;color:#8a9382}
+
+  .dock{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:12px;background:var(--panel);padding:12px 16px;border-radius:24px;box-shadow:0 14px 28px var(--shadow);z-index:25;flex-wrap:wrap;justify-content:center}
+
+  @media (max-width:640px){
+    .pasture{left:3%;right:3%;top:16%;bottom:22%}
+    .card{width:214px;right:12px;top:72px}
+    .title{font-size:17px}.btn{padding:9px 13px;font-size:13px}.sheep{width:86px;height:74px}
+    .toolbar{max-width:180px}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="cloud c1"></div><div class="cloud c2"></div>
+  <div class="bird b1"></div><div class="bird b2"></div>
+
+  <div class="topbar">
+    <div>
+      <div class="title">绵绵牧场</div>
+      <div class="subtitle">把花戴在头上，把春天带在身边</div>
+    </div>
+    <div class="top-actions">
+      <button class="chip active" id="restBtn">活动中</button>
+    </div>
+  </div>
+
+  <div class="pasture" id="pasture">
+    <div class="river"></div><div class="path"></div>
+    <div class="tree t1"><div class="crown"></div><div class="trunk"></div></div>
+    <div class="tree t2"><div class="crown"></div><div class="trunk"></div></div>
+    <div class="tree t3"><div class="crown"></div><div class="trunk"></div></div>
+    <div class="tree t4"><div class="crown"></div><div class="trunk"></div></div>
+    <div class="sign">绵绵牧场</div>
+    <div class="fence"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="flower f1"></div><div class="flower f2"></div><div class="flower f3"></div><div class="flower f4"></div><div class="flower f5"></div>
+    <div class="target" id="target"></div><div class="arc" id="arc"></div>
+  </div>
+
+  <aside class="card" id="card">
+    <button class="close" id="closeCard" aria-label="关闭">×</button>
+    <h2 id="sheepName">小满</h2>
+    <div class="meta" id="sheepMeta">奶白羊毛 · 喜欢到处走走</div>
+    <div class="portrait"><div class="mini" id="portraitMini"></div></div>
+    <div class="stats">
+      <div><b>性格</b><span id="statPersonality">温顺</span></div>
+      <div><b>爱好</b><span id="statHobby">吃草散步</span></div>
+      <div><b>心情</b><span id="statMood">开心</span></div>
+      <div><b>编号</b><span id="statId">#01</span></div>
+    </div>
+    <div class="trait" id="sheepTrait">好奇心强，喜欢在草地上蹦跳；戴上小花，把春天留在身边。</div>
+    <div class="section-title">羊毛颜色</div>
+    <div class="swatches" id="swatches"></div>
+    <div class="section-title">头饰装扮</div>
+    <div class="acc-grid" id="accGrid">
+      <button data-acc="none" class="active">无</button>
+      <button data-acc="hat">小帽</button>
+      <button data-acc="flower">小花</button>
+      <button data-acc="bow">蝴蝶结</button>
+      <button data-acc="glasses">眼镜</button>
+      <button data-acc="heart">铃铛</button>
+    </div>
+    <div class="card-actions">
+      <button class="btn" id="feedBtn">喂一把草</button>
+      <button class="btn primary" id="homeBtn">送它归位</button>
+    </div>
+  </aside>
+
+  <div class="dock">
+    <button class="btn primary" id="jumpBtn">一起跳一跳</button>
+    <button class="btn" id="randomBtn">换个位置</button>
+    <button class="btn" id="callBtn">呼唤小羊</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var pasture=document.getElementById('pasture'),card=document.getElementById('card'),target=document.getElementById('target'),arc=document.getElementById('arc');
+  var sheepName=document.getElementById('sheepName'),sheepMeta=document.getElementById('sheepMeta'),sheepTrait=document.getElementById('sheepTrait');
+  var statPersonality=document.getElementById('statPersonality'),statHobby=document.getElementById('statHobby'),statMood=document.getElementById('statMood'),statId=document.getElementById('statId');
+  var swatches=document.getElementById('swatches'),accGrid=document.getElementById('accGrid'),portraitMini=document.getElementById('portraitMini');
+  var closeCard=document.getElementById('closeCard'),jumpBtn=document.getElementById('jumpBtn'),randomBtn=document.getElementById('randomBtn'),callBtn=document.getElementById('callBtn');
+  var restBtn=document.getElementById('restBtn'),feedBtn=document.getElementById('feedBtn'),homeBtn=document.getElementById('homeBtn');
+
+  var colors=['#f6f3ec','#dde3e1','#f4d6da','#e7c8b4','#8f8a83','#f0e3c8','#d7e4d2'];
+  var names=['小满','棉花','云朵','桃桃','灰灰','糯米','栗子','团子','奶盖','栗子','茸茸','豆包','奶糖'];
+  var meta=['奶白羊毛 · 喜欢到处走走','浅灰羊毛 · 喜欢晒太阳','奶粉羊毛 · 胆子小小的','浅棕羊毛 · 性格沉稳','深灰羊毛 · 安静内敛','米黄羊毛 · 喜欢打滚','豆绿羊毛 · 爱追蝴蝶'];
+  var personalities=['温顺','活泼','安静','沉稳','腼腆','随和','机灵'];
+  var hobbies=['吃草散步','晒太阳','跟同伴玩耍','追蝴蝶','在河边喝水','打盹小憩','蹦跳玩耍'];
+  var traits=[
+    '好奇心强，喜欢在草地上蹦跳；戴上小花，把春天留在身边。',
+    '性格安静，喜欢晒太阳，羊毛软软的很暖和。',
+    '爱跟着同伴走，走到哪都留下一小串脚印。',
+    '毛色奶粉，喜欢靠近河边吃草，胆子小小的。',
+    '沉稳稳重，偶尔蹦一下，是牧场里的大哥哥。',
+    '吃饱了就打滚，草地就是它的小床。',
+    '总爱追着蝴蝶跑，跑累了就靠在树下休息。'
+  ];
+
+  var sheeps=[],resting=false,selected=null;
+
+  function bounds(){var r=pasture.getBoundingClientRect();return{w:r.width,h:r.height}}
+  function home(i){var b=bounds();return{x:12+((i*37)%Math.max(1,b.w-150)),y:18+((i*29)%Math.max(1,b.h-110))}}
+
+  function accMarkup(acc){
+    var map={
+      hat:'<div class="acc acc-hat"></div>',
+      flower:'<div class="acc acc-flower"></div>',
+      bow:'<div class="acc acc-bow"></div>',
+      glasses:'<div class="acc acc-glasses"></div>',
+      heart:'<div class="acc acc-flower" style="background:#f6c9c9"></div>',
+      none:''
+    };
+    return map[acc]||'';
+  }
+
+  function makeSheep(i){
+    var el=document.createElement('div');
+    el.className='sheep';el.dataset.index=i;el.dataset.acc='none';
+    var h=home(i);
+    el.style.left=h.x+'px';el.style.top=h.y+'px';
+    el.innerHTML=
+      '<div class="bubble">'+names[i]+'</div>'+
+      '<div class="shadow"></div>'+
+      '<div class="wool"><span class="grain"></span><span class="puff p1"></span><span class="puff p2"></span></div>'+
+      '<div class="ear e1"></div><div class="ear e2"></div>'+
+      '<div class="face"><div class="eye"></div><div class="cheek"></div></div>'+
+      '<div class="leg l1"></div><div class="leg l2"></div>'+accMarkup('none');
+    el.style.setProperty('--wool',colors[i%colors.length]);
+    el.addEventListener('click',function(e){e.stopPropagation();selectSheep(el)});
+    pasture.appendChild(el);
+    return el;
+  }
+
+  function selectSheep(el){
+    sheeps.forEach(function(s){s.classList.remove('selected')});
+    el.classList.add('selected');selected=el;
+    var i=Number(el.dataset.index);
+    sheepName.textContent=names[i];
+    sheepMeta.textContent=meta[i%meta.length];
+    sheepTrait.textContent=traits[i%traits.length];
+    statPersonality.textContent=personalities[i%personalities.length];
+    statHobby.textContent=hobbies[i%hobbies.length];
+    statMood.textContent='开心';
+    statId.textContent='#'+String(i+1).padStart(2,'0');
+    portraitMini.innerHTML=el.innerHTML.replace('bubble','bubble2');
+    var wool=el.style.getPropertyValue('--wool');
+    swatches.querySelectorAll('.swatch').forEach(function(sw){sw.classList.toggle('active',sw.style.background===wool)});
+    accGrid.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b.dataset.acc===el.dataset.acc)});
+    card.style.display='block';
+    positionToolbar(el);
+  }
+
+  function positionToolbar(el){
+    var tb=el.querySelector('.toolbar')||document.createElement('div');
+    if(!el.querySelector('.toolbar')){
+      tb.className='toolbar';
+      tb.innerHTML='<button data-act="walk">走动</button><button data-act="jump">跳跃</button><button data-act="home">归位</button><button data-act="dress">换装</button><button data-act="feed">喂食</button>';
+      el.appendChild(tb);
+      tb.addEventListener('click',function(e){
+        var act=e.target.dataset.act;if(!act)return;
+        if(act==='walk'){toGroundPoint(el)}
+        if(act==='jump'){hop(el)}
+        if(act==='home'){sendHome(el)}
+        if(act==='dress'){card.style.display='block';card.scrollIntoView({behavior:'smooth',block:'nearest'})}
+        if(act==='feed'){feed(el)}
+      });
+    }
+    var b=el.getBoundingClientRect(),pb=pasture.getBoundingClientRect();
+    tb.style.display='flex';
+    tb.style.left=Math.max(0,Math.min(b.left-pb.left-40,pb.width-220))+'px';
+    tb.style.top=(b.top-pb.top-58)+'px';
+  }
+
+  function hop(el){el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump')}
+  function sendHome(el){var h=home(Number(el.dataset.index));el.style.left=h.x+'px';el.style.top=h.y+'px'}
+  function feed(el){
+    var heart=document.createElement('div');heart.className='heart';heart.textContent='💛';
+    var b=el.getBoundingClientRect();heart.style.left='40px';heart.style.top='-6px';
+    el.appendChild(heart);setTimeout(function(){heart.remove()},1100);hop(el);
+  }
+  function toGroundPoint(el){
+    var b=bounds();var x=10+Math.random()*(b.w-120),y=16+Math.random()*(b.h-100);
+    showTarget(x,y);el.style.left=x+'px';el.style.top=y+'px';hop(el);
+  }
+  function showTarget(x,y){
+    target.style.display='block';arc.style.display='block';
+    target.style.left=x+'px';target.style.top=y+'px';
+    arc.style.left=x+'px';arc.style.top=y+'px';
+    clearTimeout(showTarget._t);showTarget._t=setTimeout(function(){target.style.display='none';arc.style.display='none'},1300);
+  }
+
+  for(var i=0;i<13;i++){sheeps.push(makeSheep(i))}
+
+  colors.forEach(function(c,idx){
+    var sw=document.createElement('div');sw.className='swatch';sw.style.background=c;
+    sw.addEventListener('click',function(){
+      swatches.querySelectorAll('.swatch').forEach(function(n){n.classList.remove('active')});
+      sw.classList.add('active');
+      var sel=selected||sheeps[0];sel.style.setProperty('--wool',c);
+      portraitMini.innerHTML=sel.innerHTML.replace('bubble','bubble2');
+    });
+    swatches.appendChild(sw);
+  });
+
+  accGrid.addEventListener('click',function(e){
+    var btn=e.target.closest('button');if(!btn)return;
+    var sel=selected||sheeps[0];
+    accGrid.querySelectorAll('button').forEach(function(b){b.classList.remove('active')});
+    btn.classList.add('active');
+    sel.dataset.acc=btn.dataset.acc;
+    sel.querySelectorAll('.acc').forEach(function(a){a.remove()});
+    if(btn.dataset.acc!=='none')sel.insertAdjacentHTML('beforeend',accMarkup(btn.dataset.acc));
+    portraitMini.innerHTML=sel.innerHTML.replace('bubble','bubble2');
+  });
+
+  closeCard.addEventListener('click',function(){card.style.display='none';if(selected)selected.querySelector('.toolbar').style.display='none'});
+
+  jumpBtn.addEventListener('click',function(){
+    sheeps.forEach(function(s,idx){setTimeout(function(){hop(s)},idx*100)});
+  });
+  randomBtn.addEventListener('click',function(){sheeps.forEach(toGroundPoint)});
+  callBtn.addEventListener('click',function(){
+    var sel=selected||sheeps[Math.floor(Math.random()*sheeps.length)];
+    var b=bounds();sel.style.left=(b.w-180)+'px';sel.style.top=(b.h*0.35)+'px';hop(sel);
+  });
+  homeBtn.addEventListener('click',function(){if(selected)sendHome(selected)});
+  feedBtn.addEventListener('click',function(){if(selected)feed(selected)});
+
+  restBtn.addEventListener('click',function(){
+    resting=!resting;restBtn.textContent=resting?'休息中':'活动中';restBtn.classList.toggle('active',!resting);
+    sheeps.forEach(function(s){s.style.animationPlayState=resting?'paused':'running'});
+  });
+
+  function wander(){
+    if(resting)return;
+    sheeps.forEach(function(s){if(Math.random()>0.55){var b=bounds();s.style.left=(10+Math.random()*(b.w-120))+'px';s.style.top=(16+Math.random()*(b.h-100))+'px'}});
+    setTimeout(wander,2600);
+  }
+  wander();
+
+  pasture.addEventListener('click',function(e){
+    if(e.target.closest('.sheep')||e.target.closest('.toolbar'))return;
+    var pb=pasture.getBoundingClientRect();
+    var x=e.clientX-pb.left,y=e.clientY-pb.top;
+    showTarget(x,y);
+    if(selected){selected.style.left=x+'px';selected.style.top=y+'px'}
+  });
+
+  window.addEventListener('resize',function(){
+    var b=bounds();
+    sheeps.forEach(function(s){
+      var left=Math.min(parseFloat(s.style.left),b.w-110),top=Math.min(parseFloat(s.style.top),b.h-100);
+      s.style.left=Math.max(10,left)+'px';s.style.top=Math.max(16,top)+'px';
+    });
+  });
+})();
+</script>
+</body>
+</html>
